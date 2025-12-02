@@ -1,0 +1,39 @@
+========================================
+UART波特率修复方案
+========================================
+
+【问题】
+当前SDR值0xCE00导致波特率约303 bps，太慢了！
+
+【解决方案1 - 修改头文件】
+编辑 r_cg_serial.h:
+
+将:
+#define _CE00_UART1_RECEIVE_DIVISOR      (0xCE00U)
+#define _CE00_UART1_TRANSMIT_DIVISOR     (0xCE00U)
+
+改为(115200 bps):
+#define _CE00_UART1_RECEIVE_DIVISOR      (0x008AU)
+#define _CE00_UART1_TRANSMIT_DIVISOR     (0x008AU)
+
+或改为(9600 bps):
+#define _CE00_UART1_RECEIVE_DIVISOR      (0x0682U)
+#define _CE00_UART1_TRANSMIT_DIVISOR     (0x0682U)
+
+【解决方案2 - 使用Code Generator】
+1. 打开Code Generator
+2. 找到SAU0配置
+3. 设置UART1波特率为115200或9600
+4. 重新生成代码
+
+【解决方案3 - 运行时修改】
+在R_UART1_Start()之后添加:
+SDR02 = 0x008AU;  // 115200 bps TX
+SDR03 = 0x008AU;  // 115200 bps RX
+
+【验证】
+修改后，串口工具应设置为对应的波特率:
+- 0x008A → 115200 bps
+- 0x0682 → 9600 bps
+
+========================================

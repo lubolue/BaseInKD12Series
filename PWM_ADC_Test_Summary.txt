@@ -1,0 +1,50 @@
+========================================
+PWM与ADC测试程序配置说明
+========================================
+
+【硬件配置】
+- MCU: RL78/G13 (R5F100GG)
+- 主频: 32MHz
+- PWM输出引脚: P13 (TO03) - 注意：不是P17
+- ADC输入引脚: P20 (ANI04)
+
+【Timer配置】
+- Channel 1: 1ms间隔定时器（用于时序控制）
+- Channel 0: PWM Master（控制周期）
+- Channel 2: PWM Slave（控制占空比，输出PWM波形到TO02）
+
+【PWM参数】
+- 频率: 38.5 KHz
+- 周期计算: 32MHz / 2 / 38500 = 416 计数
+- TDR00 = 415 (周期 - master channel)
+- TDR02 = 占空比值 (0 ~ 414 - slave channel, outputs on TO02/P17)
+
+【占空比测试序列】
+0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 99.4%
+
+【ADC配置】
+- 通道: ANI04
+- 分辨率: 10位 (0-1023)
+- 参考电压: AVREFP (3.0V)
+- 电压计算: V = ADC值 / 1023 * 3.0V
+
+【测试流程】
+1. 设置占空比
+2. 启动PWM输出
+3. 等待500ms稳定
+4. 采样ADC 10次求平均
+5. 通过UART1打印结果
+6. 停止PWM
+7. 等待200ms后进入下一个占空比测试
+
+【输出格式】
+Duty(%) | Voltage(V)
+例如: 50% | 1.500V
+
+【重要提示】
+- PWM现在输出在TO02 (P17)
+- 使用Channel 0 (master) + Channel 2 (slave)配对
+- Channel 2虽然通常是master，但可以配置为slave与Channel 0配对
+- Master channel (CH0)控制周期，Slave channel (CH2)输出PWM到TO02
+- 1ms定时器使用Channel 1，避免与PWM冲突
+========================================
